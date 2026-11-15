@@ -1,0 +1,507 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Meet Manoj — tokens
+   ═══════════════════════════════════════════════════════════════════════ */
+:root{
+  --ink:#09090a;
+  --ink-2:#101013;
+  --paper:#f2f0ec;
+  --mute:#8d8d95;
+  --line:rgba(255,255,255,.10);
+
+  --red:#8e0f14;
+  --red-deep:#3d0406;
+  --red-hot:#e0232b;
+  --red-glow:rgba(226,42,48,.55);
+
+  --d: 'Bodoni Moda', 'Times New Roman', serif;
+  --s: 'Inter', system-ui, -apple-system, sans-serif;
+  --m: 'JetBrains Mono', ui-monospace, monospace;
+
+  --ease: cubic-bezier(.22,1,.36,1);
+  --pad: clamp(18px, 3.4vw, 54px);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{ -webkit-text-size-adjust:100% }
+body{
+  margin:0; background:var(--ink); color:var(--paper);
+  font-family:var(--s); font-weight:400; font-size:16px; line-height:1.55;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+body.lock{ overflow:hidden; height:100vh }
+img{ max-width:100%; display:block }
+a{ color:inherit; text-decoration:none }
+h1,h2,h3,blockquote,p{ margin:0 }
+::selection{ background:var(--red-hot); color:#fff }
+
+.display{ font-family:var(--d); font-weight:500; font-style:italic; letter-spacing:-.015em; line-height:.94 }
+.kicker{
+  font-family:var(--s); font-size:clamp(10px,.78vw,12px); font-weight:500;
+  letter-spacing:.42em; text-transform:uppercase; color:var(--mute);
+}
+
+/* ═══════════════════════════ preloader ════════════════════════════════ */
+#boot{
+  position:fixed; inset:0; z-index:200; background:var(--ink);
+  display:grid; place-items:center; transition:opacity .7s var(--ease), visibility .7s;
+}
+#boot.gone{ opacity:0; visibility:hidden }
+.boot-inner{ display:flex; flex-direction:column; align-items:center; gap:22px }
+.boot-mark{ font-family:var(--d); font-style:italic; font-size:58px; line-height:1; color:var(--paper); opacity:.9 }
+.boot-bar{ width:min(240px,46vw); height:1px; background:rgba(255,255,255,.14); overflow:hidden }
+.boot-bar i{ display:block; height:100%; width:0%; background:var(--paper) }
+.boot-pct{ font-family:var(--m); font-size:11px; letter-spacing:.3em; color:var(--mute) }
+
+/* ═══════════════════════════ webgl + grain ════════════════════════════ */
+#gl{ position:fixed; inset:0; width:100%; height:100%; z-index:1; pointer-events:none }
+#grain{
+  position:fixed; inset:-120%; z-index:4; pointer-events:none; opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 7s steps(6) infinite; will-change:transform;
+}
+@keyframes grain{
+  0%{transform:translate(0,0)} 16%{transform:translate(-4%,-3%)} 33%{transform:translate(3%,-5%)}
+  50%{transform:translate(-3%,4%)} 66%{transform:translate(4%,2%)} 83%{transform:translate(-2%,-4%)} 100%{transform:translate(0,0)}
+}
+
+/* ═══════════════════════════ cursor ═══════════════════════════════════ */
+#cur{ position:fixed; left:0; top:0; z-index:150; pointer-events:none; mix-blend-mode:difference }
+#cur-dot,#cur-ring{ position:absolute; border-radius:50%; transform:translate(-50%,-50%) }
+#cur-dot{ width:6px; height:6px; background:#fff }
+#cur-ring{ width:40px; height:40px; border:1px solid rgba(255,255,255,.55) }
+#cur-label{
+  position:absolute; transform:translate(-50%,-50%); font-family:var(--m); font-size:9px;
+  letter-spacing:.22em; text-transform:uppercase; color:#fff; opacity:0; white-space:nowrap;
+}
+html.touch #cur{ display:none }
+
+/* ═══════════════════════════ chrome ═══════════════════════════════════ */
+#top{
+  position:fixed; z-index:60; top:0; left:0; right:0; padding:var(--pad);
+  display:flex; align-items:flex-start; justify-content:space-between; gap:20px; pointer-events:none;
+}
+#top > *{ pointer-events:auto }
+/* the logo sits over whatever scrolls beneath it, so let it invert instead of vanish */
+.mark{ width:clamp(34px,3vw,46px); color:var(--paper); display:block; mix-blend-mode:difference }
+.mark svg{ width:100%; height:auto; display:block }
+.based{ display:flex; flex-direction:column; align-items:flex-end; text-align:right; font-size:clamp(12px,1vw,15px); line-height:1.45; color:var(--paper) }
+.based span:first-child{ color:var(--mute) }
+#clock{ font-variant-numeric:tabular-nums }
+#burger{
+  position:fixed; right:var(--pad); top:calc(var(--pad) + 2px); width:34px; height:24px;
+  background:none; border:0; padding:0; cursor:pointer; display:none; flex-direction:column;
+  justify-content:center; gap:7px; z-index:70;
+}
+#burger i{ display:block; height:1.5px; background:var(--paper); transition:transform .4s var(--ease), opacity .3s }
+body.menu-open #burger i:nth-child(1){ transform:translateY(4.2px) rotate(45deg) }
+body.menu-open #burger i:nth-child(2){ transform:translateY(-4.2px) rotate(-45deg) }
+body.scrolled #burger{ display:flex }
+body.scrolled .based{ opacity:0 !important; transform:translateY(-10px); transition:.5s var(--ease) }
+.based{ transition:.5s var(--ease) }
+
+#menu{
+  position:fixed; inset:0; z-index:65; background:rgba(7,7,8,.92); backdrop-filter:blur(22px);
+  display:flex; flex-direction:column; justify-content:center; padding:var(--pad);
+  opacity:0; visibility:hidden; transition:opacity .5s var(--ease), visibility .5s;
+}
+body.menu-open #menu{ opacity:1; visibility:visible }
+.menu-grid{ display:flex; flex-direction:column; gap:clamp(2px,.6vh,10px) }
+.menu-grid a{
+  font-family:var(--d); font-style:italic; font-weight:500; font-size:clamp(38px,8.2vw,110px);
+  line-height:1.02; color:var(--paper); position:relative; width:max-content; max-width:100%;
+  opacity:0; transform:translateY(40px); transition:color .3s;
+}
+body.menu-open .menu-grid a{ opacity:1; transform:none; transition:opacity .6s var(--ease) var(--dl), transform .6s var(--ease) var(--dl), color .3s }
+.menu-grid a::before{
+  content:attr(data-i); font-family:var(--m); font-style:normal; font-size:11px; letter-spacing:.2em;
+  color:var(--mute); position:absolute; left:-2.6em; top:.9em;
+}
+.menu-grid a:hover{ color:var(--red-hot) }
+.menu-foot{ display:flex; justify-content:space-between; gap:20px; margin-top:auto; padding-top:24px; border-top:1px solid var(--line); font-size:12px; color:var(--mute) }
+
+/* ═══════════════════════════ sections ═════════════════════════════════ */
+/* no stacking context here, so the headline (z 6) can sit in front of the flying
+   watch (z 5) just as the text sits in front of the watch in the photograph */
+main{ position:relative }
+section{ position:relative; padding:0 var(--pad) }
+
+.sec-head{ padding:clamp(80px,13vh,170px) 0 clamp(36px,6vh,72px) }
+.sec-head .kicker{ margin-bottom:18px }
+.sec-head h2{ font-size:clamp(34px,6.2vw,92px) }
+
+/* ─────────────────────────── 01 · hero ──────────────────────────────── */
+#hero{
+  min-height:100svh; display:grid; align-items:center;
+  grid-template-columns:1fr minmax(0,min(46vw,620px)) 1fr; position:relative;
+}
+/* The signature: pure white, drawn once on load, then perfectly still. Script sizes
+   and places it in the space between the header and the headline (and between the
+   quote and the button), so it never overlaps "Meet Manoj!". The photograph sits
+   in front of it. */
+#sig{
+  position:absolute; left:50%; top:20%; width:min(56vw,860px); height:auto; z-index:1;
+  transform:translateX(-50%); pointer-events:none; overflow:visible;
+}
+#sig-strokes path{ stroke-dasharray:var(--len); stroke-dashoffset:var(--len) }
+
+.hero-quote{ grid-column:1; justify-self:start; max-width:min(30vw,340px); position:relative; z-index:5; margin:0 }
+/* Bodoni's double-quote is two plain balls (true to the Didone, but it reads as
+   two dots at this size) — borrow a tailed serif for this one glyph. Give it a
+   full line and pull the paragraph up, rather than clipping it with line-height. */
+.hero-quote .q{
+  font-family:Georgia,'Times New Roman',Times,serif; font-style:normal; font-weight:400;
+  font-size:clamp(46px,4.4vw,74px); line-height:1; color:var(--paper);
+  display:block; margin:0 0 -.34em -.05em;
+}
+.hero-quote p{ font-family:var(--d); font-style:italic; font-size:clamp(15px,1.46vw,23px); line-height:1.38; color:#e3e1dd }
+
+.explore{
+  grid-column:3; justify-self:end; z-index:5; position:relative;
+  display:inline-flex; align-items:center; gap:16px; padding:14px 16px 14px 28px;
+  border:1px solid rgba(255,255,255,.28); border-radius:999px; font-size:clamp(13px,1.05vw,16px);
+  background:rgba(255,255,255,.02); backdrop-filter:blur(6px); overflow:hidden;
+  transition:border-color .4s var(--ease), color .4s;
+}
+.explore::after{ content:''; position:absolute; inset:0; background:var(--paper); border-radius:999px; transform:translateY(101%); transition:transform .5s var(--ease); z-index:-1 }
+.explore:hover{ color:var(--ink); border-color:var(--paper) }
+.explore:hover::after{ transform:translateY(0) }
+.explore i{ width:34px; height:34px; border-radius:50%; border:1px solid currentColor; display:grid; place-items:center; flex:0 0 auto }
+.explore i svg{ width:15px; height:15px; animation:bob 2.4s var(--ease) infinite }
+@keyframes bob{ 0%,100%{transform:translateY(-2px)} 50%{transform:translateY(2px)} }
+
+/* ONE photograph, in black and white; its true colour shows through under the
+   pointer — the same treatment as the watch. It scrolls away at full size. */
+#stage3d{
+  grid-column:2; grid-row:1; justify-self:center; align-self:end;
+  width:min(46vw,600px); height:min(82svh,780px); position:relative; z-index:2;
+  perspective:1400px; perspective-origin:50% 45%;
+}
+.photo{
+  position:absolute; left:50%; bottom:0; height:100%; aspect-ratio:1020/1317; margin:0;
+  transform:translateX(-50%); transform-origin:50% 60%;
+  opacity:0; will-change:transform;
+  /* the photo is cropped at the thighs — dissolve that edge instead of a hard line */
+  -webkit-mask-image:linear-gradient(to bottom,#000 95.5%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 95.5%,transparent 100%);
+}
+.ph{ position:absolute; inset:0 }
+.ph img{ position:absolute; left:0; top:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-drag:none }
+.ph-col{
+  -webkit-mask-image:radial-gradient(circle var(--r,0px) at var(--mx,50%) var(--my,50%), #000 46%, rgba(0,0,0,.35) 72%, transparent 100%);
+  mask-image:radial-gradient(circle var(--r,0px) at var(--mx,50%) var(--my,50%), #000 46%, rgba(0,0,0,.35) 72%, transparent 100%);
+}
+/* the wrist without its watch, shown once the watch has lifted off */
+.ph img.bare{ left:58.92%; top:79.04%; width:24.51%; height:19.36%; opacity:var(--bare,0) }
+/* invisible marker centred on the watch case in the photo; the flying watch starts here */
+#wrist{ position:absolute; left:74.75%; top:87.26%; width:6.79%; aspect-ratio:1; transform:translate(-50%,-50%); pointer-events:none }
+
+.hero-type{
+  position:absolute; left:50%; bottom:clamp(44px,8svh,96px); transform:translateX(-50%);
+  width:100%; text-align:center; z-index:6; pointer-events:none;
+  perspective:1100px; perspective-origin:50% 40%;
+}
+/* the 3D headline: the word turns toward the pointer and each letter sits at its own
+   depth, so the letters separate in parallax as it turns */
+.hero-type h1{
+  font-size:clamp(68px,13.4vw,210px); line-height:.86;
+  text-shadow:var(--tsx,0px) var(--tsy,18px) 60px rgba(0,0,0,.6);
+  transform-style:preserve-3d; will-change:transform;
+}
+.hero-type h1 .ch{ display:inline-block; will-change:transform; transform-style:preserve-3d }
+.roles{
+  margin-top:clamp(6px,1.1vh,16px); font-size:clamp(12px,1.36vw,21px); font-weight:400; letter-spacing:-.01em; color:#e8e6e2;
+}
+.roles span{ opacity:.42; margin:0 .08em }
+
+.scroll-hint{ position:absolute; left:50%; bottom:16px; width:1px; height:46px; background:rgba(255,255,255,.16); overflow:hidden; z-index:6 }
+.scroll-hint span{ position:absolute; inset:0; background:var(--paper); animation:sh 2.2s var(--ease) infinite }
+@keyframes sh{ 0%{transform:translateY(-100%)} 60%,100%{transform:translateY(100%)} }
+
+/* ─────────────────────────── 02 · ikigai ────────────────────────────── */
+#ikigai{ height:300svh; padding:0 }
+.ik-stage{ position:sticky; top:0; height:100svh; overflow:hidden; padding:0 var(--pad); pointer-events:none }
+/* title + the watch's landing place, centred together */
+.ik-row{
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  display:flex; align-items:center; justify-content:center;
+  gap:clamp(40px,9vw,190px); padding:0 var(--pad);
+}
+.ik-head{ perspective:900px; flex:0 1 auto; min-width:0 }
+.ik-rise{ transform-origin:50% 100%; will-change:transform; transform:translateY(120vh) }
+.ik-head .kicker{ margin-bottom:clamp(10px,1.6vh,20px) }
+.ik-head h2{ font-size:clamp(34px,6.3vw,112px); white-space:nowrap }
+#watch-slot{ flex:0 0 auto; width:clamp(120px,10.5vw,190px); aspect-ratio:363/523 }
+
+#cards{ position:absolute; inset:0; z-index:3; perspective:1600px; perspective-origin:50% 70%; pointer-events:none }
+
+/* card geometry is set from script; type is sized in container units so every
+   card keeps the same proportions at any width */
+.card{
+  position:absolute; left:0; top:0; width:var(--cw,300px); aspect-ratio:449/553;
+  container-type:inline-size; pointer-events:auto;
+  transform:translateY(130vh); will-change:transform;
+  filter:drop-shadow(0 30px 60px rgba(0,0,0,.6));
+}
+.card-tab{
+  position:absolute; left:0; top:-6.4cqw; width:46%; height:7.4cqw;
+  border-radius:3.4cqw 3.4cqw 0 0;
+  background:linear-gradient(170deg,#9d1218,#5c070a);
+  box-shadow:inset 0 1px 0 rgba(255,190,180,.35);
+}
+.card-body{
+  position:absolute; inset:0; border-radius:4cqw; overflow:hidden;
+  background:
+    radial-gradient(120% 90% at 18% 0%, rgba(255,86,70,.34), transparent 58%),
+    radial-gradient(130% 110% at 88% 108%, rgba(255,60,50,.26), transparent 60%),
+    linear-gradient(162deg, #a0141a 0%, #7a0d12 38%, #4a0608 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,150,140,.26),
+    inset 0 2px 0 rgba(255,195,185,.30),
+    0 0 44px -12px var(--red-glow);
+  display:flex; flex-direction:column;
+  padding:6.2cqw;
+  color:#fff7f5;
+}
+.card-body::after{
+  content:''; position:absolute; inset:0; pointer-events:none; mix-blend-mode:overlay; opacity:.3;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+}
+.card-top{ position:relative; z-index:2 }
+.num{ font-family:var(--m); font-size:max(8px,3.4cqw); letter-spacing:.14em; color:rgba(255,222,216,.82); display:block; margin-bottom:.5em }
+.card h3{ font-size:9.6cqw; line-height:.98; margin-bottom:.24em }
+.card h3 em{ color:rgba(255,205,198,.62); font-style:italic }
+.card-copy{ font-size:max(9px,3.55cqw); line-height:1.42; color:rgba(255,226,221,.9); max-width:86% }
+
+.venture{ list-style:none; margin:4cqw 0 0; padding:0; display:flex; gap:2.6cqw; position:relative; z-index:2 }
+.venture li{ display:flex; flex-direction:column; align-items:center; gap:1.3cqw; flex:1; min-width:0 }
+.venture svg{ width:7cqw; height:7cqw; color:#ffd9d4 }
+.venture b{ font-size:max(7px,3cqw); font-weight:500; letter-spacing:.01em; white-space:nowrap; color:#fff }
+
+.card-art{ margin-top:auto; position:relative; z-index:1; border-radius:2.3cqw; overflow:hidden; height:46% }
+.card-art img{ width:100%; height:100%; object-fit:cover; object-position:center 42% }
+.card-art.tall{ height:52% }
+.card-art.bleed{
+  height:54%; margin:auto -6.2cqw -6.2cqw; border-radius:0; width:auto;
+  -webkit-mask-image:linear-gradient(to bottom, transparent, #000 22%);
+  mask-image:linear-gradient(to bottom, transparent, #000 22%);
+}
+.card-art.map{ background:transparent; height:58%; overflow:visible; border-radius:0 }
+.mapbox{ position:relative; height:100%; aspect-ratio:640/700; margin:0 auto 0 4% }
+.mapbox img, .mapbox svg{ position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:contain; overflow:visible }
+.mapbox .arc{ fill:none; stroke:#ffe1d8; stroke-width:4; stroke-dasharray:3 12; stroke-linecap:round }
+.pin circle{ fill:#fff }
+.pin .halo{ fill:#ff5a3c; opacity:.38; animation:ping 2.6s var(--ease) infinite; transform-box:fill-box; transform-origin:center }
+.mp{ font-family:var(--s); font-size:31px; font-weight:600; fill:#fff; paint-order:stroke; stroke:rgba(40,4,6,.75); stroke-width:6px }
+.mp.sm{ font-size:23px; font-weight:500; fill:rgba(255,226,220,.9) }
+.mp.end{ text-anchor:end }
+
+/* ─────────────────────────── 03 · work — coverflow in depth ─────────── */
+#work{ height:420svh; padding:0 }
+.wk-stage{ position:sticky; top:0; height:100svh; overflow:hidden; padding:0 var(--pad); display:flex; flex-direction:column }
+.wk-stage .sec-head{ padding:clamp(96px,13svh,140px) 0 0; position:relative; z-index:3 }
+.wk-stage .sec-head h2{ font-size:clamp(28px,4.2vw,64px) }
+.wk-count{
+  position:absolute; right:var(--pad); top:clamp(64px,9svh,110px); z-index:1; pointer-events:none;
+  font-family:var(--d); font-style:italic; font-size:clamp(90px,17vw,270px); line-height:.8;
+  color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.13);
+}
+.cf-stage{ position:relative; flex:1; perspective:1500px; perspective-origin:50% 46%; z-index:2 }
+.cf-track{ position:absolute; inset:0; transform-style:preserve-3d; will-change:transform }
+.cf{
+  position:absolute; left:50%; top:50%; width:min(60vw,820px); height:min(52svh,500px);
+  margin:calc(min(52svh,500px) / -2 - 1svh) 0 0 calc(min(60vw,820px) / -2);
+  transform-style:preserve-3d; will-change:transform, opacity;
+}
+.cf-in{
+  position:absolute; inset:0; border-radius:18px; overflow:hidden; padding:clamp(20px,2.6vw,44px);
+  display:flex; flex-direction:column; transform-style:preserve-3d;
+  background:
+    radial-gradient(120% 100% at 100% 0%, rgba(226,42,48,.34), transparent 58%),
+    linear-gradient(155deg, #24242a, #101013 70%);
+  border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 50px 90px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.cf-in::after{ content:''; position:absolute; inset:0; background:#050506; opacity:var(--dim,0); pointer-events:none; border-radius:inherit }
+.glare{
+  position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .4s;
+  background:radial-gradient(520px circle at var(--gx,50%) var(--gy,50%), rgba(255,255,255,.13), transparent 62%);
+}
+.cf.is-on:hover .glare{ opacity:1 }
+.cf-art{ position:absolute; right:-4%; top:50%; width:min(52%,400px); transform:translateY(-50%) translateZ(30px); color:rgba(255,128,116,.6) }
+.cf-art svg{ width:100%; height:auto; display:block }
+.cf-top{ display:flex; justify-content:space-between; font-family:var(--m); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--mute); position:relative }
+.cf h3{ font-size:clamp(34px,5.4vw,88px); margin:auto 0 .22em; position:relative; transform:translateZ(60px) }
+.cf-copy{ font-size:clamp(13px,1.1vw,17px); color:#bdbdc4; max-width:44ch; position:relative; transform:translateZ(34px) }
+.t-tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; position:relative; transform:translateZ(20px) }
+.t-tags span{ font-family:var(--m); font-size:10px; letter-spacing:.1em; text-transform:uppercase; padding:6px 11px; border:1px solid rgba(255,255,255,.16); border-radius:99px; color:#a9a9b0 }
+.wk-bar{ position:relative; z-index:3; height:1px; background:var(--line); margin:0 auto clamp(26px,5svh,54px); width:min(60vw,520px) }
+.wk-bar i{ position:absolute; left:0; top:-1px; height:3px; width:25%; background:var(--red-hot); box-shadow:0 0 14px var(--red-glow); will-change:transform }
+
+/* ─────────────────────────── 04 · journey — the map table ───────────── */
+#journey{ height:400svh; padding:0 }
+.jr-stage{ position:sticky; top:0; height:100svh; overflow:hidden; padding:0 var(--pad); display:flex; flex-direction:column }
+.jr-stage .sec-head{ padding:clamp(96px,13svh,140px) 0 0; position:relative; z-index:3 }
+.jr-stage .sec-head h2{ font-size:clamp(28px,4.2vw,64px) }
+.jr-body{ flex:1; display:grid; grid-template-columns:1.15fr 1fr; gap:clamp(20px,4vw,80px); align-items:center; min-height:0 }
+.jm{ position:relative; height:100%; perspective:1300px; perspective-origin:50% 30%; display:grid; place-items:center; min-height:0 }
+.jm-plane{
+  position:relative; height:min(112%,740px); aspect-ratio:640/700; flex:none; margin-top:-9%; transform-style:preserve-3d;
+  transform:rotateX(calc(50deg + var(--tx,0deg))) rotateZ(calc(-14deg + var(--tz,0deg))) translateZ(0);
+  will-change:transform;
+}
+.jm-plane::before{            /* the table's glow under the map */
+  content:''; position:absolute; inset:-16%; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(226,42,48,.22), transparent 70%); transform:translateZ(-30px);
+}
+.jm-plane > img, .jm-plane > svg{ position:absolute; inset:0; width:100%; height:100%; display:block }
+.jm-plane > img{ filter:drop-shadow(0 30px 30px rgba(0,0,0,.8)) }
+.jarc{ fill:none; stroke:#ff8f78; stroke-width:3; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 1.3s var(--ease), opacity .6s; opacity:.9 }
+.jr-stage[data-s="1"] .jarc{ stroke-dashoffset:0 }
+.jpin{ position:absolute; width:0; height:0; transform-style:preserve-3d; transform:rotateZ(calc(14deg - var(--tz,0deg))) }
+.jpin .ring{ position:absolute; left:-9px; top:-9px; width:18px; height:18px; border-radius:50%; background:#77777f; transition:background .5s, box-shadow .5s }
+.jpin .pole{
+  position:absolute; left:-1px; bottom:0; width:2px; height:var(--ph,80px); transform-origin:50% 100%;
+  transform:rotateX(-90deg) scaleY(.0001); background:linear-gradient(to top, var(--red-hot), rgba(255,255,255,.9));
+  transition:transform .9s var(--ease); transform-style:preserve-3d;
+}
+.jpin .pole b{
+  position:absolute; left:50%; bottom:100%; transform:translateX(-50%) rotateX(40deg); transform-origin:50% 100%;
+  font-family:var(--m); font-weight:500; font-size:clamp(11px,.95vw,15px); letter-spacing:.16em; text-transform:uppercase;
+  white-space:nowrap; padding:6px 10px; background:var(--paper); color:var(--ink); border-radius:3px;
+  opacity:0; transition:opacity .4s;
+}
+.jpin.on .pole b{ opacity:1 }
+.jpin.on .ring{ background:var(--red-hot); box-shadow:0 0 0 7px rgba(226,42,48,.22), 0 0 26px 6px var(--red-glow) }
+.jpin.on .pole{ transform:rotateX(-90deg) scaleY(1) }
+
+.jstops{ position:relative; height:min(100%,460px); perspective:1100px; min-width:0 }
+.jm{ min-width:0 }
+.j-step{ font-family:var(--m); font-size:12px; letter-spacing:.2em; color:var(--mute); margin-bottom:22px }
+.j-step b{ color:var(--paper); font-weight:500; font-size:15px; margin-right:6px }
+.jstop{
+  position:absolute; left:0; right:0; top:46px; opacity:0; transform:translate3d(0,46px,-180px) rotateX(-28deg);
+  transform-origin:50% 0; transition:opacity .55s var(--ease), transform .8s var(--ease); pointer-events:none;
+}
+.jstop.past{ transform:translate3d(0,-60px,-180px) rotateX(28deg) }
+.jstop.on{ opacity:1; transform:none; pointer-events:auto }
+.yr{ font-family:var(--m); font-size:10.5px; letter-spacing:.22em; color:var(--mute); margin-bottom:12px }
+.jstop h3{ font-size:clamp(34px,5vw,84px); margin-bottom:.16em }
+.role{ font-size:clamp(13px,1.1vw,17px); color:var(--red-hot); margin-bottom:.9em }
+.desc{ font-size:clamp(14px,1.14vw,18px); color:#b9b9c0; line-height:1.62; max-width:46ch }
+
+/* ─────────────────────────── 05 · words — words in depth ────────────── */
+#words{ padding-top:clamp(90px,16vh,190px); padding-bottom:clamp(60px,10vh,120px); overflow:hidden }
+.words-wrap{ max-width:min(92vw,1180px); margin:0 auto; text-align:center; perspective:900px }
+.words-wrap .kicker{ margin-bottom:clamp(18px,3vh,34px) }
+blockquote.deep{ font-size:clamp(30px,5.6vw,88px); line-height:1.04; transform-style:preserve-3d }
+blockquote.deep .wd{ display:inline-block; will-change:transform, opacity; margin-right:.24em }
+blockquote.deep .wd.hot{ color:var(--red-hot) }
+.words-sub{ margin:clamp(22px,4vh,46px) auto 0; max-width:62ch; color:#a9a9b1; font-size:clamp(13px,1.05vw,17px) }
+.ribbons{ position:relative; height:clamp(200px,34vh,360px); margin:clamp(40px,8vh,100px) calc(var(--pad) * -1) 0; perspective:1000px }
+.ribbon{ position:absolute; left:-10%; right:-10%; top:50%; padding:clamp(10px,1.6vh,20px) 0; overflow:hidden; transform-style:preserve-3d }
+.ribbon.r1{ background:var(--red-hot); transform:translateY(-50%) rotate(-5deg) rotateY(16deg); z-index:2; box-shadow:0 30px 60px -20px rgba(226,42,48,.5) }
+.ribbon.r2{ background:#141417; border-top:1px solid var(--line); border-bottom:1px solid var(--line); transform:translateY(-50%) rotate(4.5deg) rotateY(-16deg); z-index:1 }
+.mq-track{ display:flex; align-items:center; gap:clamp(18px,2.4vw,44px); width:max-content; will-change:transform }
+.mq-track span{ font-family:var(--d); font-style:italic; font-size:clamp(24px,3.8vw,58px); line-height:1 }
+.r1 .mq-track span{ color:#0a0a0b } .r1 .mq-track i{ color:#0a0a0b }
+.r2 .mq-track span{ color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.42) } .r2 .mq-track i{ color:var(--red-hot) }
+.mq-track i{ font-style:normal; font-size:clamp(12px,1.3vw,20px) }
+
+/* ─────────────────────────── 06 · contact — the turning ring ────────── */
+#contact{ padding-top:clamp(80px,14vh,170px); padding-bottom:var(--pad); position:relative; overflow:hidden }
+.c-wrap{ position:relative; z-index:2 }
+.c-wrap .kicker{ margin-bottom:clamp(14px,2.4vh,28px) }
+.huge{ font-size:clamp(48px,11vw,170px); line-height:.9; perspective:900px }
+.huge .ch{ display:inline-block; transform-origin:50% 100% }
+.c-links{ margin-top:clamp(40px,7vh,90px); border-top:1px solid var(--line) }
+.c-links a{ display:block; border-bottom:1px solid var(--line); perspective:900px; --h:clamp(64px,10vh,98px); height:var(--h) }
+.flip{ position:relative; height:100%; transform-style:preserve-3d; transition:transform .65s var(--ease); transform:translateZ(calc(var(--h) / -2)) }
+.c-links a:hover .flip, .c-links a:focus-visible .flip{ transform:translateZ(calc(var(--h) / -2)) rotateX(90deg) }
+.f-front, .f-back{
+  position:absolute; inset:0; display:flex; align-items:center; gap:clamp(14px,3vw,60px); padding:0 clamp(4px,1.4vw,22px);
+  backface-visibility:hidden;
+}
+.f-front{ transform:translateZ(calc(var(--h) / 2)) }
+.f-back{ transform:rotateX(-90deg) translateZ(calc(var(--h) / 2)); background:var(--red-hot); color:#fff }
+.c-links span{ font-family:var(--m); font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--mute); width:8.5em; flex:0 0 auto }
+.f-back span{ color:rgba(255,255,255,.8) }
+.c-links b{ font-family:var(--d); font-style:italic; font-weight:500; font-size:clamp(19px,2.9vw,46px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+
+#sig-foot{ position:absolute; right:-2%; bottom:6%; width:min(46vw,620px); height:auto; opacity:.08; z-index:1; pointer-events:none }
+
+footer{ margin-top:clamp(40px,7vh,90px); padding-top:20px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:8px 28px; justify-content:space-between; font-size:11.5px; color:var(--mute) }
+footer b{ font-weight:400 }
+
+/* ─────────────────────────── the watch ──────────────────────────────── */
+/* One watch for the whole journey. Position and size are written from script as a
+   pure function of scroll; .w-in carries the 3D turn. Its two faces (the watch as it
+   sits on his wrist, and the product face) swap when it is edge-on. No halo or ring. */
+#wgl{ position:fixed; inset:0; width:100vw; height:100vh; z-index:7; pointer-events:none; visibility:hidden }
+#watch{
+  position:fixed; left:0; top:0; z-index:8; pointer-events:none; width:var(--ww,60px);
+  will-change:transform; visibility:hidden;
+}
+#watch.on{ visibility:visible } #watch.live{ pointer-events:auto }
+.w-in{ width:100%; aspect-ratio:363/523 }
+.w-time{
+  position:absolute; left:45.94%; top:calc(100% + 14px); transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:6px; white-space:nowrap;
+  opacity:0; transition:opacity .6s var(--ease); pointer-events:none;
+}
+#watch.show-cap .w-time{ opacity:1 }
+.w-time b{
+  font-family:var(--m); font-weight:500; font-size:clamp(13px,1.05vw,17px); letter-spacing:.14em;
+  color:#e9e9ee; font-variant-numeric:tabular-nums;
+}
+.w-time span{ font-family:var(--m); font-size:9.5px; letter-spacing:.3em; text-transform:uppercase; color:var(--mute) }
+
+/* ─────────────────────────── reveal utility ─────────────────────────── */
+.reveal{ opacity:0; transform:translateY(26px) }
+
+/* ─────────────────────────── responsive ─────────────────────────────── */
+@media (max-width: 1024px){
+  #hero{ grid-template-columns:1fr; align-items:end; padding-bottom:0 }
+  .hero-quote{ grid-column:1; grid-row:1; align-self:start; margin-top:clamp(90px,16svh,150px); max-width:60vw }
+  .explore{ grid-column:1; grid-row:1; align-self:start; justify-self:end; margin-top:clamp(90px,16svh,150px) }
+  #stage3d{ grid-column:1; grid-row:1; width:min(86vw,520px); height:min(66svh,620px) }
+  .hero-quote p{ font-size:15px }
+  #ikigai{ height:300svh }
+}
+/* narrow screens: watch sits above the title, cards fan in a 2x2 below */
+@media (max-width: 900px){
+  .ik-row{ flex-direction:column; justify-content:flex-start; text-align:center;
+           padding-top:clamp(78px,11svh,120px); gap:clamp(12px,2.2svh,24px) }
+  #watch-slot{ order:-1; width:clamp(84px,22vw,128px); margin-bottom:58px }   /* room for the running time */
+  .ik-head h2{ white-space:normal; text-wrap:balance; font-size:clamp(34px,8.6vw,64px) }
+  .w-time b{ font-size:12px }
+}
+@media (max-width: 900px){
+  .cf{ width:82vw; height:min(52svh,440px); margin:calc(min(52svh,440px) / -2) 0 0 -41vw }
+  .cf-art{ width:62%; right:-10%; top:34%; opacity:.7 }
+  .wk-count{ font-size:34vw; top:auto; bottom:12svh; opacity:.6 }
+  .jr-body{ grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; gap:8px; align-items:start }
+  .jm-plane{ height:min(125%,470px); margin-top:0 }
+  .jr-body{ grid-template-columns:minmax(0,1fr) }
+  .jstops{ height:clamp(230px,36svh,300px) }
+  .jstop{ top:34px } .j-step{ margin-bottom:10px }
+  .ribbons{ height:190px }
+}
+@media (max-width: 640px){
+  #top{ align-items:center }
+  .based{ font-size:10.5px }
+  .hero-quote{ max-width:78vw }
+  .hero-quote p{ font-size:13.5px; line-height:1.42 }
+  .explore{ padding:10px 10px 10px 18px; font-size:12px; gap:10px }
+  .explore i{ width:26px; height:26px }
+  .hero-type h1{ font-size:clamp(54px,17vw,96px) }
+  .roles{ font-size:11px }
+  #ikigai{ height:280svh }
+  .c-links span{ width:5.4em; font-size:9.5px }
+  footer{ font-size:10.5px }
+}
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important }
+}
+@keyframes ping{ 0%{transform:scale(.5); opacity:.5} 70%,100%{transform:scale(1.5); opacity:0} }
+.card-copy{ max-width:61% }
+.card:last-child .card-copy{ max-width:none }

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet Manoj — Creator, Developer, Writer, Designer, Founder</title>
+<meta name="description" content="Manoj Marchant — a creator, developer, writer, designer and founder based in Chennai, India.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 56'%3E%3Crect width='64' height='56' fill='%2309090a'/%3E%3Cpath d='M6 50 L20 8 L32 33 L44 8 L58 50' fill='none' stroke='%23f2f0ec' stroke-width='7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- ───────────────────────────── preloader ───────────────────────────── -->
+<div id="boot">
+  <div class="boot-inner">
+    <div class="boot-mark">M</div>
+    <div class="boot-bar"><i></i></div>
+    <div class="boot-pct">00</div>
+  </div>
+</div>
+
+<!-- ───────────────────────────── webgl canvas ────────────────────────── -->
+<canvas id="gl"></canvas>
+<div id="grain"></div>
+
+<!-- ───────────────────────────── cursor ──────────────────────────────── -->
+<div id="cur"><span id="cur-dot"></span><span id="cur-ring"></span><span id="cur-label"></span></div>
+
+<!-- ───────────────────────────── chrome ──────────────────────────────── -->
+<header id="top">
+  <a class="mark" href="#hero" data-cur="home" aria-label="Home">
+    <svg viewBox="0 0 64 56" aria-hidden="true"><path d="M4 52 L20 6 L32 34 L44 6 L60 52" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"/></svg>
+  </a>
+  <div class="based">
+    <span>Based in.</span>
+    <span id="clock">Chennai, India (UTC+5:30)</span>
+  </div>
+  <button id="burger" aria-label="Menu" data-cur="menu"><i></i><i></i></button>
+</header>
+
+<nav id="menu" aria-hidden="true">
+  <div class="menu-grid">
+    <a href="#hero"  data-i="01"><span>Home</span></a>
+    <a href="#ikigai" data-i="02"><span>Ikigai</span></a>
+    <a href="#work"  data-i="03"><span>Work</span></a>
+    <a href="#journey" data-i="04"><span>Journey</span></a>
+    <a href="#words" data-i="05"><span>Words</span></a>
+    <a href="#contact" data-i="06"><span>Contact</span></a>
+  </div>
+  <div class="menu-foot">
+    <p>A Creator / Developer / Writer / Designer / Founder</p>
+    <p>Chennai · IN</p>
+  </div>
+</nav>
+
+<main id="scroll">
+
+<!-- ══════════════════════════ 01 · HERO ══════════════════════════════ -->
+<section id="hero">
+  <blockquote class="hero-quote reveal">
+    <span class="q" aria-hidden="true">&ldquo;</span>
+    <p>A man can experience the<br>motherhood when he Creates<br>and Develop, Great Idea!</p>
+  </blockquote>
+
+  <a class="explore" href="#ikigai" data-cur="scroll">
+    <span>Explore the work</span>
+    <i aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 4v15m0 0 6-6m-6 6-6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </i>
+  </a>
+
+  <!-- The signature is drawn once as the page opens, then stays perfectly still,
+       placed between the header and the headline so it never touches "Meet Manoj!". -->
+  <svg id="sig" viewBox="0 0 1236 506" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <defs>
+      <mask id="sig-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1236" height="506">
+        <g id="sig-strokes" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"></g>
+      </mask>
+    </defs>
+    <image href="assets/signature.webp" x="0" y="0" width="1236" height="506" mask="url(#sig-mask)"/>
+  </svg>
+
+  <!-- One photograph: black and white, its true colour revealed under the pointer
+       (the same treatment as the watch). The small "bare" patches show the wrist
+       once the watch has lifted off it. -->
+  <div id="stage3d">
+    <figure class="photo">
+      <div class="ph ph-bw">
+        <img src="assets/portrait_bw.webp" alt="Portrait of Manoj" decoding="async" draggable="false">
+        <img class="bare" src="assets/bare_bw.webp" alt="" draggable="false">
+      </div>
+      <div class="ph ph-col" aria-hidden="true">
+        <img src="assets/portrait_color.webp" alt="" decoding="async" draggable="false">
+        <img class="bare" src="assets/bare_color.webp" alt="" draggable="false">
+      </div>
+      <span id="wrist" aria-hidden="true"></span>
+    </figure>
+  </div>
+  </div>
+
+  <div class="hero-type">
+    <h1 class="display" data-split>Meet Manoj!</h1>
+    <p class="roles">A Creator<span>/</span>Developer<span>/</span>Writer<span>/</span>Designer<span>/</span>Founder</p>
+  </div>
+
+  <div class="scroll-hint"><span></span></div>
+</section>
+
+<!-- ══════════════════════════ 02 · IKIGAI ════════════════════════════ -->
+<section id="ikigai">
+  <div class="ik-stage">
+    <!-- title and the watch's landing place, centred together as one composition -->
+    <div class="ik-row">
+      <div class="ik-head">
+        <div class="ik-rise">
+          <p class="kicker">MY IKIGAI</p>
+          <h2 class="display">In Pursuit of What<br>Makes Me, Me.</h2>
+        </div>
+      </div>
+      <div id="watch-slot" aria-hidden="true"></div>
+    </div>
+
+    <div id="cards">
+      <!-- 01 -->
+      <article class="card" data-card="1">
+        <div class="card-tab"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="num">01 &mdash;</span>
+            <h3 class="display">Business Model<br>Projects</h3>
+          </div>
+          <ul class="venture">
+            <li>
+              <svg viewBox="0 0 24 24"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <b>Rehabit</b>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24"><path d="M6 20V7m6 13V4m6 16v-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="18" cy="8" r="1.7" fill="currentColor"/></svg>
+              <b>TurfScore</b>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24"><path d="M12 20.5S3.8 15.4 3.8 9.9A4.6 4.6 0 0 1 12 7.2a4.6 4.6 0 0 1 8.2 2.7c0 5.5-8.2 10.6-8.2 10.6Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 10v4m-2-2h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <b>IndiaCares</b>
+            </li>
+          </ul>
+          <div class="card-art"><img src="assets/card_cricket.webp" alt="" loading="lazy" decoding="async"></div>
+        </div>
+      </article>
+
+      <!-- 02 -->
+      <article class="card" data-card="2">
+        <div class="card-tab"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="num">02 &mdash;</span>
+            <h3 class="display">TEDxTRP<br><em>2025</em></h3>
+            <p class="card-copy">Licensee &amp; Lead Organizer to Unmute the Ideas on the Global Stage.</p>
+          </div>
+          <div class="card-art tall"><img src="assets/card_tedx.webp" alt="" loading="lazy" decoding="async"></div>
+        </div>
+      </article>
+
+      <!-- 03 -->
+      <article class="card" data-card="3">
+        <div class="card-tab"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="num">03 &mdash;</span>
+            <h3 class="display">First Job</h3>
+            <p class="card-copy">My first adventure ventures into the real world of engineering.</p>
+          </div>
+          <div class="card-art map">
+            <div class="mapbox">
+              <img src="assets/india_card.svg" alt="" draggable="false">
+              <svg viewBox="-14 -14 640 700" aria-hidden="true">
+                <path class="arc" d="M254 561 C 300 520 372 470 393 377"/>
+                <path class="arc" d="M254 561 C 240 535 212 535 198 564"/>
+                <g class="pin" transform="translate(393 377)"><circle r="20" class="halo"/><circle r="7"/></g>
+                <g class="pin" transform="translate(254 561)"><circle r="20" class="halo"/><circle r="7"/></g>
+                <g class="pin" transform="translate(198 564)"><circle r="20" class="halo"/><circle r="7"/></g>
+                <text x="416" y="372" class="mp">Odisha</text>
+                <text x="416" y="398" class="mp sm">(Balasore)</text>
+                <text x="276" y="572" class="mp">Chennai</text>
+                <text x="176" y="574" class="mp end">Bengaluru</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 04 -->
+      <article class="card" data-card="4">
+        <div class="card-tab"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="num">04 &mdash;</span>
+            <h3 class="display">Branding</h3>
+            <p class="card-copy">Stories, brands, and ideas that move people.</p>
+          </div>
+          <div class="card-art bleed"><img src="assets/card_branding.webp" alt="" loading="lazy" decoding="async"></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ 03 · WORK — a coverflow in depth ═══════ -->
+<section id="work">
+  <div class="wk-stage">
+    <div class="sec-head">
+      <p class="kicker">MY WORK</p>
+      <h2 class="display">My Favorite Recipes.</h2>
+    </div>
+    <div class="wk-count" aria-hidden="true"><b id="wk-n">01</b></div>
+    <div class="cf-stage">
+      <div class="cf-track">
+      <article class="cf" data-cur="drag">
+        <div class="cf-in">
+          <div class="glare"></div>
+          <div class="cf-art"><svg viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.2"><ellipse cx="100" cy="118" rx="78" ry="26"/><ellipse cx="100" cy="106" rx="62" ry="20"/><ellipse cx="100" cy="95" rx="46" ry="15"/><ellipse cx="100" cy="85" rx="30" ry="10"/><path d="M100 76 V30 M100 30 l-14 16 M100 30 l14 16"/></g></svg></div>
+          <p class="cf-top"><span>01 / 04</span><span>Founder</span></p>
+          <h3 class="display">INNEST</h3>
+          <p class="cf-copy">A studio for branding, marketing, websites and corporate events — built to give small ideas a serious face.</p>
+          <div class="t-tags"><span>Branding</span><span>Strategy</span><span>Events</span></div>
+        </div>
+      </article>
+      <article class="cf" data-cur="drag">
+        <div class="cf-in">
+          <div class="glare"></div>
+          <div class="cf-art"><svg viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="54" stroke-dasharray="3 7"/><path d="M14 100 h46 l12 -34 l18 68 l14 -50 l10 16 h72"/></g></svg></div>
+          <p class="cf-top"><span>02 / 04</span><span>Freelance</span></p>
+          <h3 class="display">MiMedic</h3>
+          <p class="cf-copy">A healthcare AI platform — scoped, quoted and architected as a freelance build.</p>
+          <div class="t-tags"><span>SaaS</span><span>AI</span><span>Health</span></div>
+        </div>
+      </article>
+      <article class="cf" data-cur="drag">
+        <div class="cf-in">
+          <div class="glare"></div>
+          <div class="cf-art"><svg viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.2"><rect x="58" y="18" width="84" height="164" rx="14"/><rect x="74" y="44" width="22" height="22" rx="5"/><rect x="104" y="44" width="22" height="22" rx="5"/><rect x="74" y="76" width="22" height="22" rx="5"/><rect x="104" y="76" width="22" height="22" rx="5"/><rect x="74" y="108" width="22" height="22" rx="5"/><path d="M104 119 h22 M115 108 v22 M88 166 h24"/></g></svg></div>
+          <p class="cf-top"><span>03 / 04</span><span>Maker</span></p>
+          <h3 class="display">Play Store<br>Portfolio</h3>
+          <p class="cf-copy">An India-first portfolio of Android apps, shipped one at a time.</p>
+          <div class="t-tags"><span>Android</span><span>Product</span></div>
+        </div>
+      </article>
+      <article class="cf" data-cur="drag">
+        <div class="cf-in">
+          <div class="glare"></div>
+          <div class="cf-art"><svg viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.2"><path d="M30 132 h140 l-10 -30 l-26 -6 l-18 -24 h-44 l-20 24 l-18 8 z"/><circle cx="66" cy="134" r="14"/><circle cx="136" cy="134" r="14"/><path d="M100 60 v-8 M82 44 a26 26 0 0 1 36 0 M70 32 a44 44 0 0 1 60 0 M58 20 a62 62 0 0 1 84 0"/></g></svg></div>
+          <p class="cf-top"><span>04 / 04</span><span>Engineer</span></p>
+          <h3 class="display">T-Box &amp; eCall</h3>
+          <p class="cf-copy">Milestone test specifications for automotive telematics — validation that has to hold up when a car calls for help on its own.</p>
+          <div class="t-tags"><span>Automotive</span><span>Validation</span><span>AIS-140</span></div>
+        </div>
+      </article>
+      </div>
+    </div>
+    <div class="wk-bar" aria-hidden="true"><i></i></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ 04 · JOURNEY — a map table ═════════════ -->
+<section id="journey">
+  <div class="jr-stage">
+    <div class="sec-head">
+      <p class="kicker">THE ROUTE SO FAR</p>
+      <h2 class="display">From test benches<br>to brand decks.</h2>
+    </div>
+    <div class="jr-body">
+      <div class="jm">
+        <div class="jm-plane">
+          <img src="assets/india_dark.svg" alt="" draggable="false">
+          <svg viewBox="-14 -14 640 700" aria-hidden="true">
+            <path class="jarc a1" pathLength="1" d="M254 561 C 300 520 372 470 393 377"/>
+            <path class="jarc a2" pathLength="1" d="M254 561 C 240 535 212 535 198 564"/>
+          </svg>
+          <div class="jpin p-che" style="left:41.89%;top:82.19%;--ph:92px"><i class="ring"></i><div class="pole"><b>Chennai</b></div></div>
+          <div class="jpin p-bal" style="left:63.62%;top:55.86%;--ph:120px"><i class="ring"></i><div class="pole"><b>Balasore</b></div></div>
+          <div class="jpin p-try" style="left:36.77%;top:89.20%;--ph:96px"><i class="ring"></i><div class="pole"><b>Tiruchirappalli</b></div></div>
+          <div class="jpin p-blr" style="left:33.16%;top:82.53%;--ph:58px"><i class="ring"></i><div class="pole"><b>Bengaluru</b></div></div>
+        </div>
+      </div>
+      <div class="jstops">
+        <p class="j-step"><b id="j-n">01</b><span>/ 04</span></p>
+        <article class="jstop">
+          <p class="yr">NOW</p>
+          <h3 class="display">SFO Technologies</h3>
+          <p class="role">System Engineer · Chennai</p>
+          <p class="desc">Test cases, standards and compliance, design verification for automotive electronic control units. The unglamorous work that keeps cars honest.</p>
+        </article>
+        <article class="jstop">
+          <p class="yr">APR — JUL 2026</p>
+          <h3 class="display">TRAXO Automation</h3>
+          <p class="role">System Engineer · Odisha &amp; Bengaluru</p>
+          <p class="desc">Automotive cybersecurity — ISO 21434, TARA, R155 / AIS-189. ECU flashing and testing, APQP and PPAP deliverables. A month beside an SMT line in Balasore.</p>
+        </article>
+        <article class="jstop">
+          <p class="yr">ONGOING</p>
+          <h3 class="display">INNEST</h3>
+          <p class="role">Founder</p>
+          <p class="desc">Branding, marketing, websites and corporate events. The side of me that would rather name a thing than certify it.</p>
+        </article>
+        <article class="jstop">
+          <p class="yr">2025</p>
+          <h3 class="display">TEDxTRP</h3>
+          <p class="role">Licensee &amp; Lead Organizer · Tiruchirappalli</p>
+          <p class="desc">Licensee and lead organizer of a TEDx stage in Tiruchirappalli — built to unmute ideas and put them on the global stage.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ 05 · WORDS — words in depth ════════════ -->
+<section id="words">
+  <div class="words-wrap">
+    <p class="kicker">WRITING</p>
+    <blockquote class="display deep">I write about the mind, the heart, and the hand that gives.</blockquote>
+    <p class="words-sub">Psychology, romance and philanthropy — why we think the way we do, how we fall for each other, and what we owe the people around us.</p>
+  </div>
+  <div class="ribbons" aria-hidden="true">
+    <div class="ribbon r1"><div class="mq-track">
+      <span>CREATOR</span><i>&#10022;</i><span>DEVELOPER</span><i>&#10022;</i><span>WRITER</span><i>&#10022;</i><span>DESIGNER</span><i>&#10022;</i><span>FOUNDER</span><i>&#10022;</i>
+      <span>CREATOR</span><i>&#10022;</i><span>DEVELOPER</span><i>&#10022;</i><span>WRITER</span><i>&#10022;</i><span>DESIGNER</span><i>&#10022;</i><span>FOUNDER</span><i>&#10022;</i>
+      <span>CREATOR</span><i>&#10022;</i><span>DEVELOPER</span><i>&#10022;</i><span>WRITER</span><i>&#10022;</i><span>DESIGNER</span><i>&#10022;</i><span>FOUNDER</span><i>&#10022;</i>
+    </div></div>
+    <div class="ribbon r2"><div class="mq-track">
+      <span>PSYCHOLOGY</span><i>&#10022;</i><span>ROMANCE</span><i>&#10022;</i><span>PHILANTHROPY</span><i>&#10022;</i>
+      <span>PSYCHOLOGY</span><i>&#10022;</i><span>ROMANCE</span><i>&#10022;</i><span>PHILANTHROPY</span><i>&#10022;</i>
+      <span>PSYCHOLOGY</span><i>&#10022;</i><span>ROMANCE</span><i>&#10022;</i><span>PHILANTHROPY</span><i>&#10022;</i>
+      <span>PSYCHOLOGY</span><i>&#10022;</i><span>ROMANCE</span><i>&#10022;</i><span>PHILANTHROPY</span><i>&#10022;</i>
+    </div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ 06 · CONTACT — a turning ring ══════════ -->
+<section id="contact">
+  <div class="c-wrap">
+    <p class="kicker">SAY HELLO</p>
+    <h2 class="display huge" data-split>Let's build<br>something.</h2>
+
+    <div class="c-links">
+      <a href="mailto:manoj.050703@gmail.com" data-cur="mail"><div class="flip">
+        <div class="f-front"><span>Email</span><b>manoj.050703@gmail.com</b></div>
+        <div class="f-back"><span>Write to me</span><b>manoj.050703@gmail.com &rarr;</b></div>
+      </div></a>
+      <a href="https://www.linkedin.com/" data-cur="open"><div class="flip">
+        <div class="f-front"><span>LinkedIn</span><b>/in/manoj</b></div>
+        <div class="f-back"><span>Connect</span><b>/in/manoj &rarr;</b></div>
+      </div></a>
+      <a href="https://github.com/" data-cur="open"><div class="flip">
+        <div class="f-front"><span>GitHub</span><b>@manoj</b></div>
+        <div class="f-back"><span>See the code</span><b>@manoj &rarr;</b></div>
+      </div></a>
+    </div>
+
+    <img id="sig-foot" src="assets/signature.webp" alt="" aria-hidden="true" draggable="false">
+
+    <footer>
+      <span>&copy; <b id="yr">2026</b> Manoj Marchant</span>
+      <span>Chennai, India</span>
+      <span>Built with Three.js &amp; too much coffee</span>
+    </footer>
+  </div>
+</section>
+
+</main>
+
+<!-- ─────────────────────── the watch ─────────────────────────────────── -->
+<!-- One real 3D watch on its own canvas, above the page. The element below is only its
+     pointer area and the running Chennai time beneath it. -->
+<canvas id="wgl" aria-hidden="true"></canvas>
+<div id="watch" aria-hidden="true">
+  <div class="w-in"></div>
+  <div class="w-time"><b id="w-clock">--:--:--</b><span>Chennai · IST</span></div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/"
+} }
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
